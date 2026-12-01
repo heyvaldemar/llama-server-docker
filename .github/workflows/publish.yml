@@ -375,7 +375,10 @@ jobs:
         if: ${{ needs.plan.outputs.push != 'true' }}
         env:
           CMD: ${{ steps.grype.outputs.cmd }}
-        run: dirname "$CMD" >> "$GITHUB_PATH"
+        run: |
+          set -euo pipefail
+          [ -n "${CMD:-}" ] && [ -x "$CMD" ] || { echo "::error::grype was not installed"; exit 1; }
+          printf '%s\n' "$(cd "$(dirname "$CMD")" && pwd)" >> "$GITHUB_PATH"
 
       - name: Scan the image and check the VEX
         if: ${{ needs.plan.outputs.push != 'true' }}
@@ -426,7 +429,10 @@ jobs:
       - name: Put syft on the path
         env:
           CMD: ${{ steps.syft.outputs.cmd }}
-        run: dirname "$CMD" >> "$GITHUB_PATH"
+        run: |
+          set -euo pipefail
+          [ -n "${CMD:-}" ] && [ -x "$CMD" ] || { echo "::error::syft was not installed"; exit 1; }
+          printf '%s\n' "$(cd "$(dirname "$CMD")" && pwd)" >> "$GITHUB_PATH"
 
       - name: Install grype
         id: grype
@@ -437,7 +443,10 @@ jobs:
       - name: Put grype on the path
         env:
           CMD: ${{ steps.grype.outputs.cmd }}
-        run: dirname "$CMD" >> "$GITHUB_PATH"
+        run: |
+          set -euo pipefail
+          [ -n "${CMD:-}" ] && [ -x "$CMD" ] || { echo "::error::grype was not installed"; exit 1; }
+          printf '%s\n' "$(cd "$(dirname "$CMD")" && pwd)" >> "$GITHUB_PATH"
 
       - name: Log in to Docker Hub
         if: ${{ needs.plan.outputs.registry == 'docker.io' }}
@@ -685,7 +694,10 @@ jobs:
       - name: Put grype on the path
         env:
           CMD: ${{ steps.grype.outputs.cmd }}
-        run: dirname "$CMD" >> "$GITHUB_PATH"
+        run: |
+          set -euo pipefail
+          [ -n "${CMD:-}" ] && [ -x "$CMD" ] || { echo "::error::grype was not installed"; exit 1; }
+          printf '%s\n' "$(cd "$(dirname "$CMD")" && pwd)" >> "$GITHUB_PATH"
 
       - name: Log in to GHCR (the rehearsal repository is private)
         if: ${{ needs.plan.outputs.registry == 'ghcr.io' }}
