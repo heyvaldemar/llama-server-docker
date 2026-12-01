@@ -170,6 +170,12 @@ class MakeVex(unittest.TestCase):
         ids = [p["@id"] for p in doc["statements"][0]["products"]]
         self.assertEqual(ids, ["pkg:oci/x@sha256%3Aindex", "pkg:oci/x?arch=amd64"])
 
+    def test_the_index_names_the_packages_of_every_image(self):
+        r, doc = self.run_vex([], grype(("CVE-1", "Low", "not-fixed", "libc6")))
+        subs = {p["@id"]: [s["@id"] for s in p.get("subcomponents", [])] for p in doc["statements"][0]["products"]}
+        self.assertEqual(subs["pkg:oci/x@sha256%3Aindex"], ["pkg:deb/debian/libc6@1.0"])
+        self.assertEqual(subs["pkg:oci/x?arch=amd64"], ["pkg:deb/debian/libc6@1.0"])
+
     def test_a_report_that_is_not_grype_output_is_refused(self):
         r, _ = self.run_vex([], {"nothing": []})
         self.assertEqual(r.returncode, 2)

@@ -68,7 +68,7 @@ cosign verify-attestation "$IMAGE@$AMD64" --type openvex --certificate-identity 
 before="$(grype "$IMAGE@$AMD64" -o json | jq '.matches | length')"
 after="$(grype "$IMAGE@$AMD64" --vex vex.openvex.json -o json | jq '.matches | length')"
 echo "findings without the VEX: ${before}; with it: ${after}"
-[ "$after" -le "$before" ] || { echo "the VEX added findings" >&2; exit 1; }
+[ "$after" -lt "$before" ] || { echo "the VEX did not remove any finding from the scanner's list" >&2; exit 1; }
 grype "$IMAGE@$AMD64" --vex vex.openvex.json
 
 echo

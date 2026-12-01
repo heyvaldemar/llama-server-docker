@@ -194,9 +194,11 @@ def main():
             die(f"--scan {purl} has no ELF facts, and decisions rest on claims")
         for f in load_findings(path):
             key = (f["id"], f["package"], f["version"])
-            row = rows.setdefault(key, {"finding": f, "products": []})
+            row = rows.setdefault(key, {"finding": f, "products": [], "purls": []})
             if purl not in row["products"]:
                 row["products"].append(purl)
+            if f["purl"] and f["purl"] not in row["purls"]:
+                row["purls"].append(f["purl"])
 
     blocked = []
     statements = []
@@ -210,9 +212,15 @@ def main():
         for p in args.product + row["products"]:
             if p not in [x["@id"] for x in products]:
                 products.append({"@id": p})
+        # A product that is an image names the package inside it. The index
+        # names the packages of every architecture it holds.
         for p in products:
-            if p["@id"] in row["products"] and f["purl"]:
-                p["subcomponents"] = [{"@id": f["purl"]}]
+            if p["@id"] in row["products"]:
+                purls = [f["purl"]] if f["purl"] else []
+            else:
+                purls = row["purls"]
+            if purls:
+                p["subcomponents"] = [{"@id": x} for x in purls]
         st = {
             "vulnerability": {"name": f["id"]},
             "products": products,

@@ -504,10 +504,11 @@ jobs:
           COMMIT: ${{ needs.plan.outputs.llama_commit }}
         run: |
           set -euo pipefail
-          purl() { # purl <digest> [arch]
-            local repo="${IMAGE#*/}" host="${IMAGE%%/*}" tail=""
-            [ -z "${2:-}" ] || tail="&arch=$2"
-            printf 'pkg:oci/llama-server@sha256%%3A%s?repository_url=%s%%2F%s%s' "${1#sha256:}" "$host" "${repo//\//%2F}" "$tail"
+          # The product id grype matches against the image it scans: the name,
+          # and the digest of the manifest it is given. A qualifier it does not
+          # compute itself (arch, repository_url) makes the statement miss.
+          purl() { # purl <digest>
+            printf 'pkg:oci/%s@sha256%%3A%s' "${IMAGE##*/}" "${1#sha256:}"
           }
           [ "$IMAGE" != "${IMAGE#*.*/}" ] || IMAGE="docker.io/${IMAGE}"
           python3 -I scripts/make-vex.py \
@@ -515,8 +516,8 @@ jobs:
             --id "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/llama-server-${VERSION}.openvex.json" \
             --timestamp "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --product "$(purl "${{ needs.build.outputs.digest }}")" \
-            --scan "$(purl "${{ needs.build.outputs.amd64 }}" amd64)|out/grype-amd64.json,out/facts-amd64.json" \
-            --scan "$(purl "${{ needs.build.outputs.arm64 }}" arm64)|out/grype-arm64.json,out/facts-arm64.json" \
+            --scan "$(purl "${{ needs.build.outputs.amd64 }}")|out/grype-amd64.json,out/facts-amd64.json" \
+            --scan "$(purl "${{ needs.build.outputs.arm64 }}")|out/grype-arm64.json,out/facts-arm64.json" \
             --out "out/llama-server-${VERSION}.openvex.json" --summary "$GITHUB_STEP_SUMMARY"
 
       # Attached to the digest the way the signature is: as cosign
