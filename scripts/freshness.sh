@@ -22,6 +22,7 @@ check_image() { # check_image <name> <reference with tag> <pinned digest>
   fi
 }
 
+# shellcheck disable=SC2016
 debian="$(sed -n 's/^FROM --platform=\$BUILDPLATFORM debian:\([a-z-]*\)@\(sha256:[0-9a-f]*\) AS build/\1 \2/p' "$root/Dockerfile")"
 check_image "build base" "debian:${debian% *}" "${debian#* }"
 
