@@ -365,10 +365,17 @@ jobs:
       # finding with a fix, or a claim that no longer holds, stops it here
       # and not on the day of a release.
       - name: Install grype
+        id: grype
         if: ${{ needs.plan.outputs.push != 'true' }}
         uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           grype-version: ${{ env.GRYPE_VERSION }}
+
+      - name: Put grype on the path
+        if: ${{ needs.plan.outputs.push != 'true' }}
+        env:
+          CMD: ${{ steps.grype.outputs.cmd }}
+        run: dirname "$CMD" >> "$GITHUB_PATH"
 
       - name: Scan the image and check the VEX
         if: ${{ needs.plan.outputs.push != 'true' }}
@@ -411,14 +418,26 @@ jobs:
           cosign-release: ${{ env.COSIGN_VERSION }}
 
       - name: Install syft
+        id: syft
         uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           syft-version: ${{ env.SYFT_VERSION }}
 
+      - name: Put syft on the path
+        env:
+          CMD: ${{ steps.syft.outputs.cmd }}
+        run: dirname "$CMD" >> "$GITHUB_PATH"
+
       - name: Install grype
+        id: grype
         uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           grype-version: ${{ env.GRYPE_VERSION }}
+
+      - name: Put grype on the path
+        env:
+          CMD: ${{ steps.grype.outputs.cmd }}
+        run: dirname "$CMD" >> "$GITHUB_PATH"
 
       - name: Log in to Docker Hub
         if: ${{ needs.plan.outputs.registry == 'docker.io' }}
@@ -658,9 +677,15 @@ jobs:
         uses: slsa-framework/slsa-verifier/actions/installer@ea584f4502babc6f60d9bc799dbbb13c1caa9ee6 # v2.7.1
 
       - name: Install grype
+        id: grype
         uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           grype-version: ${{ env.GRYPE_VERSION }}
+
+      - name: Put grype on the path
+        env:
+          CMD: ${{ steps.grype.outputs.cmd }}
+        run: dirname "$CMD" >> "$GITHUB_PATH"
 
       - name: Log in to GHCR (the rehearsal repository is private)
         if: ${{ needs.plan.outputs.registry == 'ghcr.io' }}
