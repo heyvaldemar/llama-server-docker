@@ -1,0 +1,28 @@
+# Keeps the pinned GitHub Actions and the base images current. Every workflow
+# pins its actions to a commit SHA, which is what makes a supply-chain attack
+# on a tag harmless here, and also what makes them go stale silently.
+# Grouped into one pull request a week, so the queue gets read.
+#
+# llama.cpp is NOT here: it is pinned by tag and commit in one ARG, and moving
+# it means reviewing the VEX decisions that name the commit (ADR 0004).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # The compile stage's Debian image stays on trixie, and the apt snapshot
+    # date in the Dockerfile moves with it by hand.
+    commit-message:
+      prefix: "build"

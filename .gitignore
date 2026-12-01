@@ -1,0 +1,9 @@
+# Local scratch. Nothing here is generated into the repository.
+.DS_Store
+*.log
+/tmp/
+/models/
+*.gguf
+.env
+# Downloaded test models and scan output
+/out/

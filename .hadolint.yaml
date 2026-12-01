@@ -1,0 +1,11 @@
+# hadolint configuration for llama-server-docker
+ignored:
+  # DL3008: pin versions in apt-get install. The build tools come from a signed
+  # snapshot of the Debian archive taken on a fixed date (APT_SNAPSHOT in the
+  # Dockerfile), so the versions are fixed by the date, and none of them is in
+  # the image: the final stage is distroless.
+  - DL3008
+failure-threshold: warning
+trustedRegistries:
+  - docker.io
+  - gcr.io

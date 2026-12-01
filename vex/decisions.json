@@ -1,0 +1,256 @@
+{
+  "comment": "Reviewed decisions about findings in the published images. scripts/make-vex.py reads this file; a finding with no decision is published as under_investigation, never as not affected. A decision may rest on a claim (vex/claims.json), which CI re-checks on every image, or on a source review of one llama.cpp commit, which stops counting when the commit changes.",
+  "decisions": [
+    {
+      "vulnerability": "*",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "llama-server is built without OpenSSL (LLAMA_OPENSSL=OFF). libssl and libcrypto ship in the distroless base, but no program in the image loads them: nothing under /app links or names them, and the image has no other program.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim no-tls-in-app, checked on every image by scripts/elf-facts.py: no ELF under /app lists libssl.so.3 or libcrypto.so.3 as needed, and none contains the text libssl or libcrypto.",
+      "package": "libssl3t64",
+      "claim": "no-tls-in-app"
+    },
+    {
+      "vulnerability": "CVE-2026-100290",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in glibc's regcomp and regexec. No program in the image imports it, so nothing can call it.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim no-regex-glob-wscanf, checked on every image: no ELF file in the image imports glob, regcomp, regexec or a wide scanf function.",
+      "package": "libc6",
+      "claim": "no-regex-glob-wscanf"
+    },
+    {
+      "vulnerability": "CVE-2018-20796",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in glibc's regexec. No program in the image imports it, so nothing can call it.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim no-regex-glob-wscanf, checked on every image: no ELF file in the image imports glob, regcomp, regexec or a wide scanf function.",
+      "package": "libc6",
+      "claim": "no-regex-glob-wscanf"
+    },
+    {
+      "vulnerability": "CVE-2019-9192",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in glibc's regexec. No program in the image imports it, so nothing can call it.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim no-regex-glob-wscanf, checked on every image: no ELF file in the image imports glob, regcomp, regexec or a wide scanf function.",
+      "package": "libc6",
+      "claim": "no-regex-glob-wscanf"
+    },
+    {
+      "vulnerability": "CVE-2026-126765",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in glibc's glob. No program in the image imports it, so nothing can call it.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim no-regex-glob-wscanf, checked on every image: no ELF file in the image imports glob, regcomp, regexec or a wide scanf function.",
+      "package": "libc6",
+      "claim": "no-regex-glob-wscanf"
+    },
+    {
+      "vulnerability": "CVE-2010-4756",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in glibc's glob. No program in the image imports it, so nothing can call it.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim no-regex-glob-wscanf, checked on every image: no ELF file in the image imports glob, regcomp, regexec or a wide scanf function.",
+      "package": "libc6",
+      "claim": "no-regex-glob-wscanf"
+    },
+    {
+      "vulnerability": "CVE-2026-115819",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in glibc's the wide scanf family. No program in the image imports it, so nothing can call it.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim no-regex-glob-wscanf, checked on every image: no ELF file in the image imports glob, regcomp, regexec or a wide scanf function.",
+      "package": "libc6",
+      "claim": "no-regex-glob-wscanf"
+    },
+    {
+      "vulnerability": "CVE-2026-121757",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the CP949 to UTF-8 converter. Only libstdc++'s codecvt and messages facets call iconv and gettext in this image, and nothing under /app uses those facets.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim app-no-iconv-or-locale-facets, checked on every image: no ELF under /app imports iconv, gettext, codecvt or messages facet symbols.",
+      "package": "libc6",
+      "claim": "app-no-iconv-or-locale-facets"
+    },
+    {
+      "vulnerability": "CVE-2026-121758",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the ISO-2022-CN-EXT converter. Only libstdc++'s codecvt and messages facets call iconv and gettext in this image, and nothing under /app uses those facets.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim app-no-iconv-or-locale-facets, checked on every image: no ELF under /app imports iconv, gettext, codecvt or messages facet symbols.",
+      "package": "libc6",
+      "claim": "app-no-iconv-or-locale-facets"
+    },
+    {
+      "vulnerability": "CVE-2026-124024",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the UCS-4 to IBM1390 and IBM1399 converters. Only libstdc++'s codecvt and messages facets call iconv and gettext in this image, and nothing under /app uses those facets.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim app-no-iconv-or-locale-facets, checked on every image: no ELF under /app imports iconv, gettext, codecvt or messages facet symbols.",
+      "package": "libc6",
+      "claim": "app-no-iconv-or-locale-facets"
+    },
+    {
+      "vulnerability": "CVE-2026-84243",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in gettext's reading of the LANGUAGE variable. Only libstdc++'s codecvt and messages facets call iconv and gettext in this image, and nothing under /app uses those facets.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim app-no-iconv-or-locale-facets, checked on every image: no ELF under /app imports iconv, gettext, codecvt or messages facet symbols.",
+      "package": "libc6",
+      "claim": "app-no-iconv-or-locale-facets"
+    },
+    {
+      "vulnerability": "CVE-2026-95619",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in libstdc++'s aligned operator new. Nothing under /app calls an aligned operator new.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim app-no-aligned-new, checked on every image: no ELF under /app imports a symbol with align_val_t.",
+      "package": "libstdc++6",
+      "claim": "app-no-aligned-new"
+    },
+    {
+      "vulnerability": "CVE-2026-115456",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in std::from_chars, which libstdc++ provides as a library function. Nothing under /app imports it.",
+      "reviewed": "2026-12-01",
+      "evidence": "Claim app-no-fp-from-chars, checked on every image: no ELF under /app imports std::from_chars from libstdc++.",
+      "package": "libstdc++6",
+      "claim": "app-no-fp-from-chars"
+    },
+    {
+      "vulnerability": "CVE-2026-102010",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in erase_if on libstdc++'s binary-heap priority queue. llama.cpp never calls erase_if.",
+      "reviewed": "2026-12-01",
+      "evidence": "Source review at llama.cpp 171527522610 (v1.1.0), vendored code included: the string erase_if does not occur in the tree. Repeated for every llama.cpp bump, because the decision names the commit.",
+      "package": "libstdc++6",
+      "source_commit": "171527522610996f5f0acf12334e185156ca8f44"
+    },
+    {
+      "vulnerability": "CVE-2026-114690",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in libstdc++'s parallel mode (parallel search), which is compiled in only when _GLIBCXX_PARALLEL is defined. It is not.",
+      "reviewed": "2026-12-01",
+      "evidence": "Source review at llama.cpp 171527522610 (v1.1.0): _GLIBCXX_PARALLEL, __gnu_parallel and <parallel/ occur nowhere in the tree or in its build files.",
+      "package": "libstdc++6",
+      "source_commit": "171527522610996f5f0acf12334e185156ca8f44"
+    },
+    {
+      "vulnerability": "CVE-2026-115455",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in reading a std::bitset from a wide-character stream. llama.cpp's only std::bitset is built from integers in the x86 CPU feature probe, and is never read from a stream.",
+      "reviewed": "2026-12-01",
+      "evidence": "Source review at llama.cpp 171527522610 (v1.1.0): std::bitset occurs only in ggml/src/ggml-cpu/arch/x86/cpu-feats.cpp, where the values come from the CPUID instruction.",
+      "package": "libstdc++6",
+      "source_commit": "171527522610996f5f0acf12334e185156ca8f44"
+    },
+    {
+      "vulnerability": "CVE-2026-95619",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "The flaw is in libstdc++. The scanner names this package because it is built from the same source package as libstdc++; the package itself does not contain libstdc++.",
+      "reviewed": "2026-12-01",
+      "evidence": "The advisory text names libstdc++ (Debian security tracker, gcc-14 entry for this CVE); libgcc-s1, libgomp1 and gcc-14-base hold the unwinder, the OpenMP runtime and documentation files.",
+      "packages": [
+        "libgcc-s1",
+        "libgomp1",
+        "gcc-14-base"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-102010",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "The flaw is in libstdc++. The scanner names this package because it is built from the same source package as libstdc++; the package itself does not contain libstdc++.",
+      "reviewed": "2026-12-01",
+      "evidence": "The advisory text names libstdc++ (Debian security tracker, gcc-14 entry for this CVE); libgcc-s1, libgomp1 and gcc-14-base hold the unwinder, the OpenMP runtime and documentation files.",
+      "packages": [
+        "libgcc-s1",
+        "libgomp1",
+        "gcc-14-base"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-114690",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "The flaw is in libstdc++. The scanner names this package because it is built from the same source package as libstdc++; the package itself does not contain libstdc++.",
+      "reviewed": "2026-12-01",
+      "evidence": "The advisory text names libstdc++ (Debian security tracker, gcc-14 entry for this CVE); libgcc-s1, libgomp1 and gcc-14-base hold the unwinder, the OpenMP runtime and documentation files.",
+      "packages": [
+        "libgcc-s1",
+        "libgomp1",
+        "gcc-14-base"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-114691",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "The flaw is in libstdc++. The scanner names this package because it is built from the same source package as libstdc++; the package itself does not contain libstdc++.",
+      "reviewed": "2026-12-01",
+      "evidence": "The advisory text names libstdc++ (Debian security tracker, gcc-14 entry for this CVE); libgcc-s1, libgomp1 and gcc-14-base hold the unwinder, the OpenMP runtime and documentation files.",
+      "packages": [
+        "libgcc-s1",
+        "libgomp1",
+        "gcc-14-base"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-115455",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "The flaw is in libstdc++. The scanner names this package because it is built from the same source package as libstdc++; the package itself does not contain libstdc++.",
+      "reviewed": "2026-12-01",
+      "evidence": "The advisory text names libstdc++ (Debian security tracker, gcc-14 entry for this CVE); libgcc-s1, libgomp1 and gcc-14-base hold the unwinder, the OpenMP runtime and documentation files.",
+      "packages": [
+        "libgcc-s1",
+        "libgomp1",
+        "gcc-14-base"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-115456",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "The flaw is in libstdc++. The scanner names this package because it is built from the same source package as libstdc++; the package itself does not contain libstdc++.",
+      "reviewed": "2026-12-01",
+      "evidence": "The advisory text names libstdc++ (Debian security tracker, gcc-14 entry for this CVE); libgcc-s1, libgomp1 and gcc-14-base hold the unwinder, the OpenMP runtime and documentation files.",
+      "packages": [
+        "libgcc-s1",
+        "libgomp1",
+        "gcc-14-base"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-125709",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "The flaw is in libstdc++. The scanner names this package because it is built from the same source package as libstdc++; the package itself does not contain libstdc++.",
+      "reviewed": "2026-12-01",
+      "evidence": "The advisory text names libstdc++ (Debian security tracker, gcc-14 entry for this CVE); libgcc-s1, libgomp1 and gcc-14-base hold the unwinder, the OpenMP runtime and documentation files.",
+      "packages": [
+        "libgcc-s1",
+        "libgomp1",
+        "gcc-14-base"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+name: Something does not work
+description: The image will not start, a verification fails, or a published claim is wrong.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Which image
+      description: The tag, and the digest if you have it (`docker image inspect --format '{{index .RepoDigests 0}}' heyvaldemar/llama-server:<tag>`).
+      placeholder: "heyvaldemar/llama-server:1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What you ran
+      description: The exact command, including the flags and the model file's name.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: The output, unedited
+      description: "`docker logs` of the container, started with `--verbose` if the server starts. For a failed verification, the command and its whole output."
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host
+      description: OS, CPU (architecture and model), memory, Docker version.
+      placeholder: "Ubuntu 24.04, arm64 (Neoverse-N1), 8 GB, Docker 28.1"
+    validations:
+      required: true

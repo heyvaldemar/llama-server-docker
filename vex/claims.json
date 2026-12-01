@@ -1,0 +1,55 @@
+{
+  "comment": "Checks over scripts/elf-facts.py output. A not_affected decision may rest on one; make-vex.py evaluates it against every image and refuses to write a document with a claim that does not hold. scope is a path prefix inside the image; needed_absent lists DT_NEEDED names, mentions_absent library names that appear as text in a binary, imports_absent regular expressions over imported (undefined) dynamic symbols.",
+  "claims": [
+    {
+      "id": "no-tls-in-app",
+      "description": "Nothing under /app links, names or loads OpenSSL.",
+      "scope": "/app/",
+      "needed_absent": [
+        "libssl.so.3",
+        "libcrypto.so.3"
+      ],
+      "mentions_absent": [
+        "libssl",
+        "libcrypto"
+      ]
+    },
+    {
+      "id": "no-regex-glob-wscanf",
+      "description": "No ELF file in the image imports glibc's POSIX regex, glob or wide scanf functions.",
+      "scope": "/",
+      "imports_absent": [
+        "^(glob|globfree|glob64|regcomp|regexec|regfree)$",
+        "wscanf"
+      ]
+    },
+    {
+      "id": "app-no-iconv-or-locale-facets",
+      "description": "Nothing under /app imports iconv, gettext, or libstdc++'s codecvt and messages facets, the only users of them.",
+      "scope": "/app/",
+      "imports_absent": [
+        "^iconv",
+        "gettext",
+        "codecvt",
+        "St8messages",
+        "messages_byname"
+      ]
+    },
+    {
+      "id": "app-no-aligned-new",
+      "description": "Nothing under /app imports an aligned operator new.",
+      "scope": "/app/",
+      "imports_absent": [
+        "align_val_t"
+      ]
+    },
+    {
+      "id": "app-no-fp-from-chars",
+      "description": "Nothing under /app imports std::from_chars from libstdc++.",
+      "scope": "/app/",
+      "imports_absent": [
+        "^_ZSt10from_chars"
+      ]
+    }
+  ]
+}
