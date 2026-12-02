@@ -1,6 +1,7 @@
 # llama-server
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/heyvaldemar/llama-server-docker/badge)](https://scorecard.dev/viewer/?uri=github.com/heyvaldemar/llama-server-docker)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17373/badge)](https://www.bestpractices.dev/projects/17373)
 
 [llama.cpp](https://github.com/ggml-org/llama.cpp)'s `llama-server`, built for the CPU, on a distroless base, for `linux/amd64` and `linux/arm64`:
 
