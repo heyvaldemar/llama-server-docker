@@ -122,9 +122,11 @@ The second command downloads the test model (491 MB), checks its sha256, and run
 
 To move llama.cpp, change `LLAMA_CPP=<tag>:<commit>` in the [Dockerfile](Dockerfile). The build refuses a tag that does not name that commit, and the source reviews in `vex/decisions.json` stop counting until they are made again.
 
-## Security
+## Bugs, changes and vulnerabilities
 
-Report a vulnerability privately: see [SECURITY.md](SECURITY.md).
+- **A bug or a question:** open a [GitHub issue](https://github.com/heyvaldemar/llama-server-docker/issues).
+- **A change:** open a [pull request](https://github.com/heyvaldemar/llama-server-docker/pulls). Every pull request runs the linters, the unit tests, the README check and the server tests on a native amd64 and a native arm64 runner before it can merge.
+- **A vulnerability:** report it privately, not as an issue: see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
