@@ -161,6 +161,9 @@ def main():
     ap.add_argument("--scan", action="append", required=True, help="<image purl>|<grype json>[,<elf facts json>]")
     ap.add_argument("--out", required=True)
     ap.add_argument("--summary")
+    ap.add_argument("--warn-only", action="store_true",
+                    help="a critical or high finding with a fix and no decision is reported, and does not stop the run; "
+                         "a claim that does not hold always stops it")
     args = ap.parse_args()
 
     decisions = load_decisions(args.decisions)
@@ -270,13 +273,13 @@ def main():
     for cid, purl, why in bad_claims:
         lines.append(f"BLOCKED: claim `{cid}` does not hold for {purl}: {why}")
     for f in blocked:
-        lines.append(f"BLOCKED: {f['id']} ({f['severity']}) in {f['package']} {f['version']} has a fix and no decision")
+        lines.append(f"{'WARNING (does not stop the release)' if args.warn_only else 'BLOCKED'}: {f['id']} ({f['severity']}) in {f['package']} {f['version']} has a fix and no decision")
     text = "\n".join(lines)
     print(text)
     if args.summary:
         with open(args.summary, "w", encoding="utf-8") as fh:
             fh.write("### VEX\n\n" + "\n".join(f"- {line}" for line in lines) + "\n")
-    sys.exit(1 if (blocked or bad_claims) else 0)
+    sys.exit(1 if ((blocked and not args.warn_only) or bad_claims) else 0)
 
 
 if __name__ == "__main__":

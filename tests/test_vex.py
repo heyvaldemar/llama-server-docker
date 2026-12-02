@@ -49,7 +49,7 @@ CLAIMS = {"claims": [
 
 
 class MakeVex(unittest.TestCase):
-    def run_vex(self, decisions, findings, image_facts=None, claims=CLAIMS, source_commit=COMMIT):
+    def run_vex(self, decisions, findings, image_facts=None, claims=CLAIMS, source_commit=COMMIT, extra=()):
         with tempfile.TemporaryDirectory() as tmp:
             def put(name, doc):
                 path = os.path.join(tmp, name)
@@ -63,7 +63,7 @@ class MakeVex(unittest.TestCase):
             cmd = [sys.executable, "-I", MAKE_VEX, "--decisions", put("decisions.json", {"decisions": decisions}),
                    "--claims", put("claims.json", claims), "--source-commit", source_commit,
                    "--id", "https://example.test/vex", "--timestamp", "2026-12-01T00:00:00Z",
-                   "--product", "pkg:oci/x@sha256%3Aindex", "--scan", scan, "--out", out]
+                   "--product", "pkg:oci/x@sha256%3Aindex", "--scan", scan, "--out", out, *extra]
             r = subprocess.run(cmd, capture_output=True, text=True)
             doc = json.load(open(out, encoding="utf-8")) if os.path.exists(out) else None
             return r, doc
@@ -88,6 +88,18 @@ class MakeVex(unittest.TestCase):
         r, _ = self.run_vex([], grype(("CVE-1", "High", "fixed", "libc6")))
         self.assertEqual(r.returncode, 1)
         self.assertIn("BLOCKED", r.stdout)
+
+    def test_warn_only_reports_an_unreviewed_high_finding_and_does_not_stop(self):
+        r, doc = self.run_vex([], grype(("CVE-1", "High", "fixed", "libc6")), extra=["--warn-only"])
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("WARNING (does not stop the release): CVE-1", r.stdout)
+        self.assertEqual(doc["statements"][0]["status"], "under_investigation")
+
+    def test_warn_only_never_lets_a_claim_that_stopped_holding_through(self):
+        d = self.decision(vulnerability="*", package="libssl3t64", claim="no-tls")
+        f = facts(**{"/app/llama-server": {"needed": ["libssl.so.3"]}})
+        r, _ = self.run_vex([d], grype(("CVE-9", "High", "wont-fix", "libssl3t64")), f, extra=["--warn-only"])
+        self.assertEqual(r.returncode, 1)
 
     def test_a_high_finding_with_a_fix_and_a_decision_does_not_block(self):
         r, _ = self.run_vex([self.decision()], grype(("CVE-1", "High", "fixed", "libc6")))
