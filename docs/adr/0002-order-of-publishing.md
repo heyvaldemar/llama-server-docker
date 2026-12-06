@@ -37,7 +37,7 @@ steps after it (`publish.yml`):
 7. **Verify.** A fresh runner with no registry login and no secret runs
    `scripts/verify-release.sh`, whose commands are the README's.
 
-The cosign version that signs is v2.6.1, which stores signatures as
+The cosign version that signs is v2.6.6, which stores signatures as
 `sha256-<digest>.sig` tags. The verify job installs the newest cosign, so a
 user who installs today is the one tested.
 

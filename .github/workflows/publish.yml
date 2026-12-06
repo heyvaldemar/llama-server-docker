@@ -52,7 +52,7 @@ concurrency:
 
 env:
   HUB_IMAGE: heyvaldemar/llama-server
-  COSIGN_VERSION: v2.6.1
+  COSIGN_VERSION: v2.6.6
   SYFT_VERSION: v1.57.2
   GRYPE_VERSION: v0.122.1
 
