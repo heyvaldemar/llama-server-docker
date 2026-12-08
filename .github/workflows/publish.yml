@@ -6,8 +6,12 @@ name: Publish Docker Image
 # on each with a real model, scans the image and checks the VEX. It publishes
 # nothing.
 #
-# A published GitHub release (v1.2.3) publishes to Docker Hub. The order is the
-# point of the repository (docs/adr/0002-order-of-publishing.md):
+# A published GitHub release (v1.2.3) publishes to Docker Hub. So does the Monday
+# refresh (docs/adr/0006-monday-refresh.md): it builds the newest release again from
+# main, with the pins main holds now, and names the line tags (1.2, 1, latest,
+# llama-<version>) after it, never the release tag 1.2.3, which is immutable and
+# stays what the release made. The order is the point of the repository
+# (docs/adr/0002-order-of-publishing.md):
 #
 #   1. build   push linux/amd64 and linux/arm64 BY DIGEST, with no tag
 #   2. test    pull those exact digests on a native amd64 and a native arm64
@@ -32,22 +36,29 @@ on:
     branches: [main]
   release:
     types: [published]
+  schedule:
+    # Monday, after Pin Freshness (05:17). It comes late on GitHub's queue some weeks.
+    - cron: "50 5 * * 1"
   workflow_dispatch:
     inputs:
       registry:
-        description: "none: build and test only. ghcr: the full release flow against ghcr.io (a rehearsal)."
+        description: "none: build and test only. ghcr: the full release flow against ghcr.io (a rehearsal). refresh: the Monday refresh now, from main, against Docker Hub."
         required: false
         default: none
         type: choice
         options:
           - none
           - ghcr
+          - refresh
 
 permissions:
   contents: read
 
+# One run at a time may write Docker Hub's tags: a release and the Monday refresh
+# both move 1.0, 1, latest and llama-<version>, so they share a group and queue.
+# A rehearsal writes ghcr.io, a pull request and a push write nothing.
 concurrency:
-  group: publish-${{ github.event_name }}-${{ github.ref }}
+  group: publish-${{ (github.event_name == 'release' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.registry == 'refresh')) && 'hub' || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -104,6 +115,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: What this run does
         id: plan
@@ -112,6 +125,8 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           PRERELEASE: ${{ github.event.release.prerelease }}
           REGISTRY_INPUT: ${{ inputs.registry }}
+          REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}
           REF_NAME: ${{ github.ref_name }}
           ACTOR: ${{ github.actor }}
@@ -138,6 +153,26 @@ jobs:
             source_ref_flag=--source-tag source_ref="$RELEASE_TAG"
             tags="$(printf '%s\n' \
               "${HUB_IMAGE}:${version}" "${HUB_IMAGE}:${major}.${minor}" "${HUB_IMAGE}:${major}" \
+              "${HUB_IMAGE}:latest" "${HUB_IMAGE}:llama-${llama_version}")"
+          elif [ "$EVENT" = schedule ] || { [ "$EVENT" = workflow_dispatch ] && [ "$REGISTRY_INPUT" = refresh ]; }; then
+            # The newest release, built again. Its release tag is never named: only
+            # the lines that follow the newest release are.
+            [ "$REF" = refs/heads/main ] || { echo "::error::the Monday refresh runs from main, not ${REF}"; exit 1; }
+            newest="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)"
+            [[ "$newest" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "::error::no release to refresh"; exit 1; }
+            # A line follows a release that was published, is not a draft or a
+            # pre-release, and is part of main: not a tag somebody pushed.
+            gh release view "$newest" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease \
+              --jq 'if .isDraft or .isPrerelease then "no" else "yes" end' | grep -qx yes \
+              || { echo "::error::${newest} is not a published release"; exit 1; }
+            git merge-base --is-ancestor "$newest" HEAD || { echo "::error::${newest} is not part of main"; exit 1; }
+            major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}"
+            mode=refresh push=true registry=docker.io registry_user="$OWNER"
+            version="${newest#v}-refresh.$(date -u +%Y%m%d)"
+            image_tag="${major}.${minor}"
+            source_ref_flag=--source-branch source_ref=main
+            tags="$(printf '%s\n' \
+              "${HUB_IMAGE}:${major}.${minor}" "${HUB_IMAGE}:${major}" \
               "${HUB_IMAGE}:latest" "${HUB_IMAGE}:llama-${llama_version}")"
           elif [ "$EVENT" = workflow_dispatch ] && [ "$REGISTRY_INPUT" = ghcr ]; then
             mode=rehearsal push=true registry=ghcr.io registry_user="$ACTOR"
@@ -502,8 +537,15 @@ jobs:
           IMAGE: ${{ needs.plan.outputs.image }}
           VERSION: ${{ needs.plan.outputs.version }}
           COMMIT: ${{ needs.plan.outputs.llama_commit }}
+          MODE: ${{ needs.plan.outputs.mode }}
         run: |
           set -euo pipefail
+          # A release's VEX is also a release asset; a refresh's has no release to live on.
+          if [ "$MODE" = release ]; then
+            vex_id="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/llama-server-${VERSION}.openvex.json"
+          else
+            vex_id="https://github.com/${GITHUB_REPOSITORY}/vex/${MODE}-${GITHUB_RUN_ID}"
+          fi
           # The product id grype matches against the image it scans: the name,
           # and the digest of the manifest it is given. A qualifier it does not
           # compute itself (arch, repository_url) makes the statement miss.
@@ -513,7 +555,7 @@ jobs:
           [ "$IMAGE" != "${IMAGE#*.*/}" ] || IMAGE="docker.io/${IMAGE}"
           python3 -I scripts/make-vex.py \
             --decisions vex/decisions.json --claims vex/claims.json --source-commit "$COMMIT" \
-            --id "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/llama-server-${VERSION}.openvex.json" \
+            --id "$vex_id" \
             --timestamp "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --product "$(purl "${{ needs.build.outputs.digest }}")" \
             --scan "$(purl "${{ needs.build.outputs.amd64 }}")|out/grype-amd64.json,out/facts-amd64.json" \
@@ -742,7 +784,7 @@ jobs:
     name: Sync the Docker Hub description
     runs-on: ubuntu-24.04
     needs: [plan, verify]
-    if: ${{ needs.plan.outputs.mode == 'release' }}
+    if: ${{ contains(fromJSON('["release", "refresh"]'), needs.plan.outputs.mode) }}
     timeout-minutes: 5
     permissions: {}
     steps:
@@ -757,7 +799,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.HUB_IMAGE }}
-          short-description: "llama.cpp's llama-server on distroless: CPU, amd64 and arm64, non-root, no shell. Signed, SBOMs, VEX and SLSA L3 provenance."
+          short-description: "llama.cpp server on distroless, CPU, amd64/arm64. Rebuilt weekly. Signed, SBOM, VEX, SLSA L3."
           readme-filepath: ./README.md
 
   # One check for branch rules and Dependabot to wait for: the matrix and the
