@@ -54,8 +54,11 @@ on:
 permissions:
   contents: read
 
+# One run at a time may write Docker Hub's tags: a release and the Monday refresh
+# both move 1.0, 1, latest and llama-<version>, so they share a group and queue.
+# A rehearsal writes ghcr.io, a pull request and a push write nothing.
 concurrency:
-  group: publish-${{ github.event_name }}-${{ github.ref }}
+  group: publish-${{ (github.event_name == 'release' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.registry == 'refresh')) && 'hub' || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -123,6 +126,7 @@ jobs:
           PRERELEASE: ${{ github.event.release.prerelease }}
           REGISTRY_INPUT: ${{ inputs.registry }}
           REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}
           REF_NAME: ${{ github.ref_name }}
           ACTOR: ${{ github.actor }}
@@ -156,6 +160,12 @@ jobs:
             [ "$REF" = refs/heads/main ] || { echo "::error::the Monday refresh runs from main, not ${REF}"; exit 1; }
             newest="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)"
             [[ "$newest" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "::error::no release to refresh"; exit 1; }
+            # A line follows a release that was published, is not a draft or a
+            # pre-release, and is part of main: not a tag somebody pushed.
+            gh release view "$newest" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease \
+              --jq 'if .isDraft or .isPrerelease then "no" else "yes" end' | grep -qx yes \
+              || { echo "::error::${newest} is not a published release"; exit 1; }
+            git merge-base --is-ancestor "$newest" HEAD || { echo "::error::${newest} is not part of main"; exit 1; }
             major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}"
             mode=refresh push=true registry=docker.io registry_user="$OWNER"
             version="${newest#v}-refresh.$(date -u +%Y%m%d)"
