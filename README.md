@@ -21,6 +21,7 @@ It is a reference for what a supply chain for an AI runtime looks like when ever
 - **[SLSA Build L3](https://slsa.dev/spec/v1.0/levels#build-l3) provenance** from [slsa-github-generator](docs/adr/0003-slsa-provenance.md), attached to the image.
 - **A tested release.** Before anything is signed or named, the exact pushed digests run on a native amd64 and a native arm64 runner: the server starts, `/health` answers, and a [small Apache-2.0 model](tests/model.pins), pinned by sha256, answers a question.
 - **A [publishing order](docs/adr/0002-order-of-publishing.md)** in which a tag never names an image that is untested, unsigned or without provenance. Tags `1.2.3` are immutable on Docker Hub.
+- **A [Monday refresh](docs/adr/0006-monday-refresh.md)**: every Monday the newest release is built again from `main` with the pins it holds now, through the same steps, and `1.0`, `1`, `latest` and `llama-<version>` follow it. The release tag is never touched.
 
 Not affiliated with or endorsed by the llama.cpp project or ggml.org. This is a CPU image: no CUDA, ROCm, Vulkan or Metal.
 
@@ -44,7 +45,7 @@ curl http://127.0.0.1:8080/health
 - **Debugging has no shell to open.** Use `docker logs`, or `docker run --rm -it --pid container:llama --network container:llama <a debug image>`.
 - **Compose:** the `HEALTHCHECK` in the image (`/app/healthcheck`) works without `curl`.
 
-Tags: `1.2.3` (immutable), `1.2`, `1`, `latest`, and `llama-1.1.0`, which follows the newest release built from that llama.cpp version.
+Tags: `1.2.3` (immutable: the release, as it was built), `1.2`, `1`, `latest`, and `llama-1.1.0`, which follows the newest release built from that llama.cpp version. The four lines that move are rebuilt every Monday ([ADR 0006](docs/adr/0006-monday-refresh.md)); pin `1.2.3` or a digest for an image that never changes.
 
 ## Verify it
 
@@ -64,7 +65,7 @@ AMD64="$(docker buildx imagetools inspect "$IMAGE:$TAG" --raw | jq -r '.manifest
 ARM64="$(docker buildx imagetools inspect "$IMAGE:$TAG" --raw | jq -r '.manifests[] | select(.platform.architecture == "arm64") | .digest')"
 ```
 
-**The signature.** It must verify as this repository's `publish.yml` on the release tag, and nothing else:
+**The signature.** It must verify as this repository's `publish.yml` on the release tag, and nothing else. (The tags that move, `1.0`, `1`, `latest` and `llama-*`, are rebuilt on Monday by `publish.yml` on `main`: for those, end `ID` in `@refs/heads/main` instead of the tag, and give `slsa-verifier` `--source-branch main` where the command below says `--source-tag`.)
 
 ```bash
 cosign verify "$IMAGE:$TAG" --certificate-identity "$ID" --certificate-oidc-issuer "$ISSUER"
