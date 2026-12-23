@@ -14,27 +14,32 @@
 # ──────────────────────────────────────────────────────────────────────────────
 # Stage 1: llama-server. Cloned at its release tag and refused unless the tag
 # names the commit pinned here. The build tools come from the Debian archive as
-# it stood on APT_SNAPSHOT (a signed snapshot, so the compilers are the same
-# versions whenever the image is built again). The compile itself runs with
+# it stood on the day the base image was built (a signed snapshot, so the
+# compilers are the same versions whenever the image is built again). The base
+# names that day in its own sources list, so moving its digest moves the date
+# too, and the packages in the base and the ones installed on top of it always
+# come from the same archive. The compile itself runs with
 # `--network=none`: whatever the build would download (a prebuilt web UI, a
 # TLS library, a dependency) is refused, not fetched.
 # The build runs on the build platform and cross-compiles when the target
 # differs, so the arm64 image is not built under emulation.
 # ──────────────────────────────────────────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build
+FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
 
 ARG TARGETARCH
 # <tag>:<commit>. A tag can be moved; the commit cannot.
 ARG LLAMA_CPP=v1.1.0:171527522610996f5f0acf12334e185156ca8f44
-ARG APT_SNAPSHOT=20261130T000000Z
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # hadolint ignore=DL3008
 RUN set -euo pipefail; \
+    snapshot="$(sed -n 's|^# http://snapshot\.debian\.org/archive/debian/\([0-9]\{8\}T[0-9]\{6\}Z\)$|\1|p' /etc/apt/sources.list.d/debian.sources)"; \
+    [[ "$snapshot" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || { echo "the base image does not name one Debian snapshot in debian.sources" >&2; exit 1; }; \
+    echo "Debian snapshot: ${snapshot}"; \
     rm -f /etc/apt/sources.list.d/debian.sources; \
     printf 'Types: deb\nURIs: http://snapshot.debian.org/archive/debian/%s/\nSuites: trixie trixie-updates\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://snapshot.debian.org/archive/debian-security/%s/\nSuites: trixie-security\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' \
-      "$APT_SNAPSHOT" "$APT_SNAPSHOT" > /etc/apt/sources.list.d/snapshot.sources; \
+      "$snapshot" "$snapshot" > /etc/apt/sources.list.d/snapshot.sources; \
     printf 'Acquire::Check-Valid-Until "false";\nAcquire::Retries "5";\nAPT::Install-Recommends "false";\n' > /etc/apt/apt.conf.d/90snapshot; \
     case "$TARGETARCH" in \
       amd64) triple=x86-64-linux-gnu ;; \

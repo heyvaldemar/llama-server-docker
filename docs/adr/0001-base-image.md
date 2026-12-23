@@ -15,9 +15,13 @@ digest of its index. It has glibc, libstdc++, libgcc, CA certificates and
 tzdata, no shell and no package manager, and runs as uid 65532.
 
 The compile stage is `debian:trixie-slim`, pinned by digest. Its build tools
-come from `snapshot.debian.org` on a fixed date (`APT_SNAPSHOT`), which is a
-signed copy of the Debian archive on that day: the compiler is the same
-version whenever the image is built again. None of it reaches the final image.
+come from `snapshot.debian.org`, a signed copy of the Debian archive on one day:
+the compiler is the same version whenever the image is built again. The day is
+the one the base image was built from, read from its own `debian.sources`, so
+the digest is the only pin. Until 2026-12-23 the day was a second pin
+(`APT_SNAPSHOT`); when the base moved to a newer `libc6` and the date did not,
+apt could not install `libc6-dev` and the build failed. None of it reaches the
+final image.
 The two stages are both Debian 13, so the glibc and libstdc++ the binary was
 linked against are the ones it runs on.
 
