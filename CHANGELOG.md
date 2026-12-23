@@ -13,10 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The build tools' archive date follows the build base.** The Dockerfile reads the Debian snapshot date from the pinned `debian:trixie-slim` image instead of a second pin, `APT_SNAPSHOT`. The two had come apart: the refreshes of 19 and 21 December moved the base to one with a newer `libc6` than the archive of 30 November could match, `apt-get install` failed, and both were reverted. The build stops if the base names no date.
 - The Docker Hub short description is one line in the style of the fleet's other images, and says the image is rebuilt weekly.
 
 ### Security
 
+- **`debian:trixie-slim`, the build base, was rebuilt upstream**; the pin moved from `sha256:8aa5a7bf5a19…` to `sha256:faa19aad47c2…`, and the build tools with it, from the archive of 30 November to the one of 18 December 2026. Neither reaches the final image, except what the compiler and the static health check take from glibc and libstdc++.
 - **`gcr.io/distroless/cc-debian13:nonroot` was rebuilt upstream**; the pin moved from `sha256:46bae1955087…` to `sha256:147226966a55…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
 - **`gcr.io/distroless/cc-debian13:nonroot` was rebuilt upstream**; the pin moved from `sha256:29ee70762214…` to `sha256:46bae1955087…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
 - **cosign moves from v2.6.1 to v2.6.6** in the publish workflow (`COSIGN_VERSION`), which the build, sign and publish jobs read. v2.6.6 fixes two medium advisories about the old attestation format ([GHSA-vv3j-mww7-7h5p](https://github.com/sigstore/cosign/security/advisories/GHSA-vv3j-mww7-7h5p), [GHSA-m887-h3mp-ww97](https://github.com/sigstore/cosign/security/advisories/GHSA-m887-h3mp-ww97)). Still the v2 line: signatures stay tag-based on Docker Hub.
