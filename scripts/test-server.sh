@@ -13,8 +13,10 @@
 # mounted read-only, the port published on the loopback only.
 #
 # What it checks:
-#  1. the image: it runs as 65532, its entrypoint is llama-server, and there is
-#     no shell in it to run (the exec fails);
+#  1. the image: it runs as 65532, its entrypoint is llama-server, there is no
+#     shell in it to run (the exec fails), and it carries the licence texts of
+#     llama.cpp and of the libraries compiled into it, all of them MIT, as its
+#     label says;
 #  2. the server starts: /health answers 200 once the model is loaded, and the
 #     image's own healthcheck program exits 0;
 #  3. the CPU backend was loaded from /app, so the dynamic-backend build works
@@ -62,6 +64,14 @@ check "the image runs as 65532:65532" test "$user" = "65532:65532"
 check "the entrypoint is /app/llama-server" test "$entry" = '["/app/llama-server"]'
 check "there is no /bin/sh to run" bash -c "! docker run --rm ${plat[*]:-} --entrypoint /bin/sh '$image' -c true"
 check "there is no sh on the path either" bash -c "! docker run --rm ${plat[*]:-} --entrypoint sh '$image' -c true"
+
+made="$(docker create ${plat[@]+"${plat[@]}"} "$image")"
+docker cp "$made:/licenses" "$work/licenses" >/dev/null
+docker rm "$made" >/dev/null
+for text in llama.cpp-LICENSE llama.cpp-third-party/LICENSE-jsonhpp llama.cpp-third-party/LICENSE-cpp-httplib llama.cpp-third-party/LICENSE-rotate-bits; do
+  check "/licenses/${text} is an MIT licence" grep -qF "Permission is hereby granted, free of charge" "$work/licenses/$text"
+done
+check "the image's licence label says MIT" test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.licenses"}}' "$image")" = MIT
 
 # --- 2. the server starts --------------------------------------------------
 port="${TEST_PORT:-18080}"
