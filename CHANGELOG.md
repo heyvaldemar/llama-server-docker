@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The links on the Docker Hub page work.** Docker Hub does not know this repository, so `LICENSE`, `SECURITY.md` and every other relative link of the README led to a 404 there. The publish workflow now sends them written out in full, and `tests/docker-hub-page.py` fails when a link leads nowhere or when the page would be longer than the 25,000 bytes Docker Hub keeps.
 - **The licence texts of two libraries compiled into the server were missing.** llama.cpp's own `licenses` directory names only nlohmann/json. The server also contains cpp-httplib and rotate-bits, both MIT, and their texts are now in `/licenses/llama.cpp-third-party`. The label stays `MIT`: everything llama.cpp compiles in here is MIT or public domain. `scripts/test-server.sh` checks the texts and the label, and the build stops when llama.cpp bundles a library nobody has read the licence of.
 
 ### Security
