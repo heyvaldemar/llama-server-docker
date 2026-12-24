@@ -92,6 +92,11 @@ jobs:
       - name: The README gives the commands the release check runs
         run: tests/readme-commands.sh
 
+      # Docker Hub drops what comes after 25,000 bytes, and a link it cannot
+      # place is a 404 there.
+      - name: Docker Hub can show the whole README, with links that work
+        run: python3 -I tests/docker-hub-page.py
+
   plan:
     name: Plan
     runs-on: ubuntu-24.04
@@ -801,6 +806,7 @@ jobs:
           repository: ${{ env.HUB_IMAGE }}
           short-description: "llama.cpp server on distroless, CPU, amd64/arm64. Rebuilt weekly. Signed, SBOM, VEX, SLSA L3."
           readme-filepath: ./README.md
+          enable-url-completion: true
 
   # One check for branch rules and Dependabot to wait for: the matrix and the
   # release-only jobs are named after what they do, so no required check is
