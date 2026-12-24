@@ -132,6 +132,6 @@ To move llama.cpp, change `LLAMA_CPP=<tag>:<commit>` in the [Dockerfile](Dockerf
 
 ## Licence
 
-[MIT](LICENSE) for this repository. The image contains llama.cpp (MIT), whose licences are in `/licenses`, and a Debian-based distroless runtime.
+[MIT](LICENSE) for this repository. The image contains llama.cpp (MIT) with cpp-httplib, nlohmann/json and rotate-bits (MIT) compiled into it; their texts are in `/licenses`. The other bundled sources it compiles, miniaudio, stb_image, subprocess.h and a SHA-256, are offered by their authors as public domain. The runtime is Debian's glibc and libstdc++, from the distroless base.
 
 **Maintained by [Vladimir Mikhalev](https://github.com/heyvaldemar)** · Docker Captain · CNCF Ambassador · IBM Champion · AWS Community Builder

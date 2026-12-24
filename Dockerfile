@@ -106,7 +106,11 @@ RUN --network=none set -euo pipefail; \
     cp -P build/bin/*.so* /out/app/; \
     "${triple}-strip" --strip-unneeded /out/app/*; \
     cp llama.cpp/LICENSE /out/licenses/llama.cpp-LICENSE; \
-    if [ -d llama.cpp/licenses ]; then cp -r llama.cpp/licenses /out/licenses/llama.cpp-third-party; fi; \
+    [ "$(basename -a llama.cpp/vendor/* | LC_ALL=C sort | tr '\n' ' ')" = "CMakeLists.txt cpp-httplib hash miniaudio nlohmann sheredom stb " ] \
+      || { echo "llama.cpp bundles other libraries than the ones whose licences were read: read them, then copy their texts below" >&2; exit 1; }; \
+    cp -r llama.cpp/licenses /out/licenses/llama.cpp-third-party; \
+    cp llama.cpp/vendor/cpp-httplib/LICENSE /out/licenses/llama.cpp-third-party/LICENSE-cpp-httplib; \
+    cp llama.cpp/vendor/hash/rotate-bits/LICENSE.md /out/licenses/llama.cpp-third-party/LICENSE-rotate-bits; \
     { \
       echo "llama.cpp ${LLAMA_CPP%%:*} ${LLAMA_CPP#*:}"; \
       echo "target ${TARGETARCH}"; \
