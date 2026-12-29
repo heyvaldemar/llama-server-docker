@@ -401,6 +401,18 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: scripts/test-server.sh "$REF" "linux/${ARCH}"
 
+      # Nothing a `docker run`, a compose file or a manifest written for the
+      # published `latest` relies on is gone from this build. On a release and
+      # on the Monday refresh this is the pushed digest, before it is signed.
+      - name: The contract with what is already published
+        env:
+          REF: ${{ steps.ref.outputs.ref || steps.load.outputs.ref }}
+        run: scripts/contract-test.sh "$REF"
+
+      - name: The contract test, shown each break it exists for
+        if: ${{ needs.plan.outputs.push != 'true' }}
+        run: tests/contract-plants.sh
+
       # A pull request also scans what it built and writes the VEX, so a
       # finding with a fix, or a claim that no longer holds, stops it here
       # and not on the day of a release.

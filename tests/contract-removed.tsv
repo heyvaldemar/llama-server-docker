@@ -1,0 +1,4 @@
+# What the published image had and a new build drops on purpose.
+# One item per line, as scripts/contract-test.sh prints it after "gone: ", then
+# a tab, then the reason. Each removal is also named in the changelog and in
+# the notes of the release that ships it. Empty: nothing has been removed.
