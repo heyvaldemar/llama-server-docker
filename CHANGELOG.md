@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A contract test.** Before a build is signed or named, `scripts/contract-test.sh` compares it, on amd64 and arm64, with the published `latest` and refuses it if something users rely on is gone or changed: the user, working directory, entrypoint, command, healthcheck, stop signal, volumes, exposed port, the image's environment variables, the programs and shared libraries (every CPU backend among them), the mount paths the README gives, and every option and option variable `llama-server --help` lists. A removal that is meant is listed with its reason in `tests/contract-removed.tsv`. Pull requests run the same test, and `tests/contract-plants.sh` shows it each break. The image is unchanged.
 - **A Monday refresh.** `publish.yml` now also runs every Monday, and by hand with `registry=refresh`, from `main`: it builds the newest release again with the pins `main` holds now, runs the same steps in the same order as a release (build by digest, test on native amd64 and arm64, sign, SBOMs, VEX, SLSA provenance, gate, name) and moves `1.0`, `1`, `latest` and `llama-<version>` to it. The release tag `1.0.0` is never named by it. Until now the pins on `main` reached those tags only when somebody cut a release. A refresh is signed by `publish.yml` on `main`; the README and [ADR 0006](docs/adr/0006-monday-refresh.md) say how to verify it.
 
 ### Changed

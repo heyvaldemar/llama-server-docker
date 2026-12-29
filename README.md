@@ -19,7 +19,7 @@ It is a reference for what a supply chain for an AI runtime looks like when ever
 - **SBOMs in SPDX and CycloneDX**, one per architecture, attached to the image as attestations.
 - **A [VEX](https://openvex.dev) (OpenVEX)** that says, finding by finding, whether it applies, with [honest statuses](docs/adr/0004-honest-vex.md).
 - **[SLSA Build L3](https://slsa.dev/spec/v1.0/levels#build-l3) provenance** from [slsa-github-generator](docs/adr/0003-slsa-provenance.md), attached to the image.
-- **A tested release.** Before anything is signed or named, the exact pushed digests run on a native amd64 and a native arm64 runner: the server starts, `/health` answers, and a [small Apache-2.0 model](tests/model.pins), pinned by sha256, answers a question.
+- **A tested release.** Before anything is signed or named, the exact pushed digests run on a native amd64 and a native arm64 runner: the server starts, `/health` answers, and a [small Apache-2.0 model](tests/model.pins), pinned by sha256, answers a question. The build is then compared with the published `latest` and refused if something a `docker run`, a compose file or a manifest relies on is gone, such as a `llama-server` option or a CPU backend ([`scripts/contract-test.sh`](scripts/contract-test.sh)).
 - **A [publishing order](docs/adr/0002-order-of-publishing.md)** in which a tag never names an image that is untested, unsigned or without provenance. Tags `1.2.3` are immutable on Docker Hub.
 - **A [Monday refresh](docs/adr/0006-monday-refresh.md)**: every Monday the newest release is built again from `main` with the pins it holds now, through the same steps, and `1.0`, `1`, `latest` and `llama-<version>` follow it. The release tag is never touched.
 
